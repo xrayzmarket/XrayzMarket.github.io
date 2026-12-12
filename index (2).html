@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#06070d">
+<title>XRAYZ MARKET</title>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+:root{--bg:#06070d;--card:rgba(20,26,40,.72);--line:rgba(120,160,255,.14);--cyan:#00e5ff;--pur:#a855f7;--pink:#ff2d95;--ok:#22e58a;--err:#ff4d6d;--txt:#e9effc;--mut:#8b96b0;--r:18px}
+body{font-family:'Segoe UI',system-ui,-apple-system,'Noto Sans JP','Noto Sans Arabic','Noto Sans',sans-serif;background:var(--bg);color:var(--txt);min-height:100vh;overflow-x:hidden}
+button,input,select{font-family:inherit}
+#bg{position:fixed;inset:0;width:100%;height:100%;z-index:-2;pointer-events:none}
+body::before{content:'';position:fixed;inset:-60%;z-index:-3;background:radial-gradient(circle at 25% 25%,rgba(0,229,255,.2),transparent 42%),radial-gradient(circle at 78% 30%,rgba(168,85,247,.2),transparent 42%),radial-gradient(circle at 50% 85%,rgba(255,45,149,.16),transparent 46%);animation:swirl 22s linear infinite;}
+body::after{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;background-image:linear-gradient(rgba(120,160,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(120,160,255,.05) 1px,transparent 1px);background-size:44px 44px;-webkit-mask-image:radial-gradient(circle at 50% 40%,#000 20%,transparent 78%);mask-image:radial-gradient(circle at 50% 40%,#000 20%,transparent 78%)}
+@keyframes swirl{to{transform:rotate(360deg)}}
+.hidden{display:none!important}
+@keyframes rise{from{opacity:0;transform:translateY(18px) scale(.98)}}
+.rise{animation:rise .5s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(var(--i,0)*60ms)}
+@keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+.shake{animation:shake .45s}
+@keyframes pop{from{opacity:0;transform:translateY(24px) scale(.94)}}
+@keyframes bounce{40%{transform:translateY(-6px)}70%{transform:translateY(-2px)}}
+@keyframes sheen{to{background-position:250% center}}
+@keyframes grad{50%{background-position:100% 50%}}
+@keyframes sweep{to{transform:translateX(100%)}}
+@keyframes fall{to{transform:translateY(105vh) rotate(720deg);opacity:0}}
+@keyframes pulse{50%{opacity:.35}}
+@keyframes fade{from{opacity:0;transform:translateY(10px)}}
+@keyframes float{50%{transform:translateY(22px) scale(1.15)}}
+@keyframes shine{to{left:130%}}
+@keyframes slide{from{transform:translateX(-100%)}}
+.tilt{transition:transform .2s cubic-bezier(.2,.8,.2,1);will-change:transform}
+/* giriş */
+.auth{min-height:100vh;display:grid;place-items:center;padding:20px}
+.auth-card{width:100%;max-width:380px;background:var(--card);border:1px solid var(--line);border-radius:26px;padding:26px 22px;text-align:center;box-shadow:0 40px 90px -40px rgba(0,229,255,.5);animation:pop .6s cubic-bezier(.2,.9,.3,1.4)}
+.cube-wrap{width:76px;height:76px;perspective:600px;margin:0 auto 16px}
+.cube{width:76px;height:76px;position:relative;transform-style:preserve-3d;animation:spin 9s linear infinite}
+.cube:hover{animation-duration:2s}
+@keyframes spin{from{transform:rotateX(-22deg) rotateY(0)}to{transform:rotateX(-22deg) rotateY(360deg)}}
+.cube .f{position:absolute;inset:0;display:grid;place-items:center;font-weight:900;font-size:22px;border:1px solid rgba(0,229,255,.55);background:rgba(0,229,255,.07);color:#7ef0ff;box-shadow:0 0 22px rgba(0,229,255,.28) inset;border-radius:8px}
+.f1{transform:translateZ(38px)}.f2{transform:rotateY(90deg) translateZ(38px)}.f3{transform:rotateY(180deg) translateZ(38px)}.f4{transform:rotateY(-90deg) translateZ(38px)}.f5{transform:rotateX(90deg) translateZ(38px)}.f6{transform:rotateX(-90deg) translateZ(38px)}
+.brand{margin:0;font-size:26px;letter-spacing:2px;font-weight:900;background:linear-gradient(90deg,#fff,var(--cyan),var(--pur),#fff);background-size:250% auto;-webkit-background-clip:text;background-clip:text;color:transparent;animation:sheen 5s linear infinite}
+.brand span{display:block;font-size:11px;letter-spacing:6px;color:var(--mut);-webkit-text-fill-color:var(--mut);margin-top:4px}
+.seg{display:flex;background:rgba(120,160,255,.08);border-radius:14px;padding:4px;margin:16px 0}
+.seg-btn{flex:1;border:0;background:transparent;color:var(--mut);padding:10px;border-radius:11px;font-weight:700;font-size:13px;transition:.25s}
+.seg-btn.active{background:linear-gradient(135deg,var(--cyan),var(--pur));color:#04060c;box-shadow:0 8px 22px -10px var(--cyan)}
+.field{text-align:left;margin-bottom:12px}
+.field label{display:block;font-size:11px;color:var(--mut);margin-bottom:6px;letter-spacing:.6px;text-transform:uppercase}
+.status{margin-top:12px;font-size:12px;color:var(--mut);min-height:16px}
+.inp{width:100%;padding:13px 14px;border-radius:14px;border:1px solid var(--line);background:rgba(10,14,24,.8);color:var(--txt);font-size:14px;outline:none;min-width:0;transition:border-color .2s,box-shadow .2s}
+.inp:focus{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(0,229,255,.14)}
+select.inp option{background:#101625}
+.lang{background:rgba(10,14,24,.85);color:var(--txt);border:1px solid var(--line);border-radius:999px;padding:8px 12px;font-size:12px;font-weight:700;outline:none;cursor:pointer}
+.lang option{background:#101625}
+.lang-row{display:flex;justify-content:center;margin-top:20px}
+/* butonlar */
+.btn{border:0;border-radius:14px;padding:12px 16px;font-weight:800;font-size:13px;cursor:pointer;transition:transform .18s,filter .18s,box-shadow .18s;position:relative;overflow:hidden}
+.btn:hover{filter:brightness(1.08)}
+.btn:active{transform:scale(.95)}
+.btn.primary{background:linear-gradient(135deg,var(--cyan),var(--pur));color:#04060c;box-shadow:0 10px 28px -12px var(--cyan)}
+.btn.primary::after{content:'';position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(120deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-20deg)}
+.btn.primary:hover::after{animation:shine .8s}
+.btn.big{width:100%;padding:15px;font-size:15px;margin-top:6px}
+.btn.ghost{background:rgba(120,160,255,.1);color:var(--txt);border:1px solid var(--line)}
+.btn.danger{background:rgba(255,77,109,.15);color:#ff8fa3;border:1px solid rgba(255,77,109,.35)}
+.btn.ok{background:rgba(34,229,138,.15);color:#7dffc4;border:1px solid rgba(34,229,138,.35)}
+.btn.mini{padding:8px 12px;font-size:12px;border-radius:11px}
+.row{display:flex;gap:8px;align-items:center}
+.row>*{flex:1}
+.row-end{display:flex;justify-content:flex-end;margin-bottom:10px}
+.chip{border:1px solid var(--line);background:rgba(120,160,255,.07);color:var(--txt);padding:8px 12px;border-radius:999px;font-size:12px;font-weight:700;cursor:pointer;transition:transform .2s;white-space:nowrap}
+.chip:hover{transform:translateY(-1px)}
+.chip.on{background:linear-gradient(135deg,var(--cyan),var(--pur));color:#04060c;border-color:transparent}
+.chip.user{max-width:120px;overflow:hidden;text-overflow:ellipsis}
+.file{display:block;text-align:center;padding:12px;border:1px dashed var(--line);border-radius:14px;cursor:pointer;margin:10px 0;color:var(--mut);transition:.2s}
+.file:hover{border-color:var(--cyan);color:var(--txt)}
+.burger{width:42px;height:42px;border-radius:12px;border:1px solid var(--line);background:rgba(120,160,255,.07);display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;cursor:pointer;transition:transform .2s}
+.burger:active{transform:scale(.9)}
+.burger span{width:18px;height:2px;border-radius:2px;background:var(--txt)}
+.namebox{text-align:center;padding:12px;border-radius:14px;background:linear-gradient(135deg,rgba(0,229,255,.15),rgba(168,85,247,.15));border:1px solid var(--line);margin-bottom:12px;font-weight:800;animation:pop .35s}
+/* uygulama */
+.app{min-height:100vh;padding-bottom:24px}
+.topbar{position:sticky;top:0;z-index:30;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 14px;background:rgba(6,7,13,.72);border-bottom:1px solid var(--line)}
+.brand-sm{font-weight:900;letter-spacing:1.5px;font-size:15px;background:linear-gradient(90deg,#fff,var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent}
+.brand-sm span{color:var(--pur);-webkit-text-fill-color:var(--pur)}
+.top-actions{display:flex;gap:8px;align-items:center}
+#view{padding:14px 14px 20px;animation:fade .35s ease}
+.active{display:flex;align-items:center;gap:8px;justify-content:center;font-size:12px;color:var(--mut);margin-bottom:12px}
+.active b{color:var(--ok)}
+.navrow{display:flex;gap:8px;margin-bottom:12px}
+.navpill{flex:1;min-width:0;border:1px solid var(--line);background:rgba(120,160,255,.07);color:var(--txt);padding:11px 6px;border-radius:14px;font-weight:800;font-size:12px;cursor:pointer;transition:transform .2s,background .2s;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.navpill:hover{transform:translateY(-2px)}
+.navpill:active{transform:scale(.95)}
+.navpill.on{background:linear-gradient(135deg,var(--cyan),var(--pur));color:#04060c;border-color:transparent;box-shadow:0 8px 22px -10px var(--cyan)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:12px;box-shadow:0 24px 60px -40px #000;transition:border-color .3s}
+.card:hover{border-color:rgba(0,229,255,.3)}
+.card h3{margin:0 0 12px;font-size:14px;letter-spacing:.5px}
+.hero{position:relative;overflow:hidden;border-radius:22px;padding:20px;margin-bottom:14px;background:linear-gradient(135deg,rgba(0,229,255,.13),rgba(168,85,247,.13));background-size:200% 200%;animation:grad 8s ease infinite;border:1px solid var(--line);box-shadow:0 30px 70px -50px var(--cyan)}
+.hero-glow{position:absolute;width:200px;height:200px;right:-70px;top:-90px;border-radius:50%;background:radial-gradient(circle,var(--pink),transparent 70%);filter:blur(28px);opacity:.55;animation:float 6s ease-in-out infinite}
+.hero h2{margin:0 0 6px;font-size:19px}
+.hero-bal{display:flex;gap:10px;margin-top:16px}
+.hero-bal div{flex:1;background:rgba(6,7,13,.55);border:1px solid var(--line);border-radius:14px;padding:10px;transition:transform .25s}
+.hero-bal div:hover{transform:translateY(-3px)}
+.hero-bal span{display:block;font-size:10px;color:var(--mut);letter-spacing:1px}
+.hero-bal b{font-size:15px;color:var(--cyan)}
+.hero-bal div:last-child b{color:var(--ok)}
+.searchbar{margin-bottom:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:12px}
+.pcard{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 20px 50px -40px #000;transition:border-color .3s,box-shadow .3s;cursor:pointer}
+.pcard:hover{border-color:rgba(0,229,255,.45);box-shadow:0 24px 50px -22px rgba(0,229,255,.45)}
+.pimg{aspect-ratio:1/1;width:100%;object-fit:cover;display:block;background:linear-gradient(135deg,#0b1020,#151b2b);transition:transform .5s}
+.pcard:hover .pimg{transform:scale(1.07)}
+.pimg.ph{display:grid;place-items:center;font-size:34px;color:var(--mut)}
+.pbody{padding:10px}
+.pname{font-size:13px;font-weight:700;margin:0 0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pprice{font-size:14px;font-weight:900;color:var(--cyan);margin-bottom:8px}
+.pcard .btn{width:100%}
+.empty{text-align:center;color:var(--mut);font-size:13px;padding:30px 10px}
+.balcard{position:relative;overflow:hidden;border-radius:22px;padding:20px;margin-bottom:12px;border:1px solid var(--line);box-shadow:0 30px 60px -45px #000}
+.balcard::after{content:'';position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.08) 50%,transparent 70%);transform:translateX(-100%);animation:sweep 3.5s infinite}
+.balcard.try{background:linear-gradient(135deg,rgba(0,229,255,.18),rgba(0,120,180,.06))}
+.balcard.usd{background:linear-gradient(135deg,rgba(34,229,138,.18),rgba(0,120,80,.06))}
+.balcard span{font-size:11px;letter-spacing:2px;color:var(--mut)}
+.balcard b{display:block;font-size:27px;margin-top:6px;letter-spacing:-1px}
+.balcard.try b{color:var(--cyan)}.balcard.usd b{color:var(--ok)}
+.list-item{display:flex;align-items:center;gap:10px;padding:10px;border-radius:14px;background:rgba(120,160,255,.06);border:1px solid var(--line);margin-bottom:8px;transition:transform .2s,background .2s}
+.list-item:hover{transform:translateX(3px);background:rgba(120,160,255,.11)}
+.list-item .grow{flex:1;min-width:0}
+.list-item .grow b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.list-item .grow small{color:var(--mut);font-size:11px}
+.tapme{cursor:pointer}
+.stat{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat .box{background:rgba(120,160,255,.06);border:1px solid var(--line);border-radius:16px;padding:14px;transition:transform .25s}
+.stat .box:hover{transform:translateY(-3px)}
+.stat .box span{font-size:10px;color:var(--mut);letter-spacing:1px;display:block}
+.stat .box b{font-size:20px;color:var(--cyan);display:block;margin-top:4px}
+.avatar{font-size:52px;line-height:1;margin-bottom:8px;filter:drop-shadow(0 0 18px var(--cyan));animation:float 4s ease-in-out infinite}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--ok);display:inline-block;box-shadow:0 0 10px var(--ok);animation:pulse 1.4s infinite}
+/* yorumlar */
+.cmt{padding:12px;border-radius:14px;background:rgba(120,160,255,.05);border:1px solid var(--line);margin-bottom:10px}
+.cmt-h{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
+.cmt-h b{font-size:13px}
+.cmt-h small{color:var(--mut);font-size:11px}
+.cmt p{margin:0 0 8px;font-size:14px;line-height:1.5;word-break:break-word}
+.cimg{width:100%;max-height:360px;object-fit:cover;border-radius:12px;margin-bottom:8px}
+.cmt-a{display:flex;gap:8px;align-items:center}
+.like{border:1px solid var(--line);background:rgba(120,160,255,.07);color:var(--txt);padding:6px 12px;border-radius:999px;font-size:13px;font-weight:700;cursor:pointer;transition:transform .2s}
+.like:active{transform:scale(.85)}
+.like.on{background:rgba(255,45,149,.15);border-color:rgba(255,45,149,.45)}
+/* modal, bildirim, konfeti */
+.modal{position:fixed;inset:0;z-index:100;background:rgba(3,4,8,.72);display:grid;place-items:center;padding:18px;animation:fade .2s}
+.modal-box{width:100%;max-width:360px;background:#101625;border:1px solid var(--line);border-radius:22px;padding:20px;box-shadow:0 40px 90px -30px #000;animation:pop .35s cubic-bezier(.2,.9,.3,1.4)}
+.modal-box h3{margin:0 0 14px;font-size:16px}
+.buybox{display:flex;gap:12px;align-items:center;margin-bottom:16px}
+.buybox img{width:62px;height:62px;border-radius:14px;object-fit:cover}
+.toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,30px) scale(.95);z-index:200;background:#131a2b;border:1px solid var(--line);color:var(--txt);padding:12px 18px;border-radius:14px;font-size:13px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .3s,transform .35s cubic-bezier(.2,.9,.3,1.3);max-width:88vw;text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0) scale(1)}
+.toast.ok{border-color:rgba(34,229,138,.5);box-shadow:0 0 24px -6px rgba(34,229,138,.5)}
+.toast.err{border-color:rgba(255,77,109,.5);box-shadow:0 0 24px -6px rgba(255,77,109,.5)}
+.cf{position:fixed;top:-12px;width:8px;height:12px;z-index:300;pointer-events:none;animation:fall 1.8s ease-in forwards}
+html{zoom:.88}
+/* stok, destek, medya */
+.keybox{display:block;font-family:monospace;font-size:14px;word-break:break-all;background:rgba(6,7,13,.7);border:1px solid var(--line);border-radius:12px;padding:12px;color:#7ef0ff}
+.keybox.sm{flex:1;font-size:12px;padding:8px}
+.ib{flex:0 0 auto;margin:0;padding:10px 14px;cursor:pointer;background:none;color:var(--txt);border:1px dashed var(--line);border-radius:14px;font-size:16px}
+.pendtxt{font-size:12px;color:var(--ok);margin-top:6px;min-height:14px}
+.thread{max-height:55vh;overflow-y:auto;padding-right:4px}
+.bub{max-width:85%;padding:10px 12px;border-radius:14px;margin-bottom:8px;background:rgba(120,160,255,.08);border:1px solid var(--line)}
+.bub.adm{margin-left:auto;background:rgba(168,85,247,.15)}
+.bub p{margin:0 0 6px;word-break:break-word}
+.bub small{color:var(--mut);font-size:11px}
+.bub video,.bub img{max-width:100%;border-radius:10px}
+.avimg{width:1.6em;height:1.6em;border-radius:50%;object-fit:cover;vertical-align:middle}
+.avimg.sm{width:20px;height:20px}
+.avimg.big{width:150px;height:150px;margin:0 auto;display:block}
+.pcover{min-height:320px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:28px 16px;background-size:cover;background-position:center}
+.pcover .avatar{margin-bottom:16px}
+.pcover h2{color:#fff;text-shadow:0 2px 10px #000;font-size:24px;margin:16px 0 8px}
+.pcover .stat{width:100%}
+.pbg{position:fixed;inset:0;z-index:-2;background-size:cover;background-position:center;background-repeat:no-repeat;opacity:.6}
+.paybtn{display:flex;align-items:center;gap:12px;padding:16px;border-radius:16px;color:#fff;font-weight:800;text-decoration:none;margin-bottom:10px;font-size:16px}
+.paybtn.tg{background:#229ED9}
+.paybtn.wa{background:#25D366}
+.paybtn svg{flex:0 0 auto}
+.navrow{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}
+.navpill{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;line-height:1.25;font-size:13px;padding:11px 6px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="pbg" class="pbg hidden"></div>
+<canvas id="bg"></canvas>
+
+<!-- GİRİŞ -->
+<div id="auth" class="auth">
+  <div class="auth-card" id="authCard">
+    <div class="cube-wrap"><div class="cube">
+      <div class="f f1">X</div><div class="f f2">R</div><div class="f f3">Z</div>
+      <div class="f f4">M</div><div class="f f5"></div><div class="f f6"></div>
+    </div></div>
+    <h1 class="brand">XRAYZ <span>MARKET</span></h1>
+    <div class="seg">
+      <button class="seg-btn active" data-mode="login" data-i="login" onclick="setAuthMode('login')">Giriş Yap</button>
+      <button class="seg-btn" data-mode="register" data-i="register" onclick="setAuthMode('register')">Kayıt Ol</button>
+    </div>
+    <div class="field"><label data-i="username">Kullanıcı Adı</label>
+      <input id="inUser" class="inp" autocomplete="username" placeholder="kullanici"></div>
+    <div class="field"><label data-i="password">Şifre</label>
+      <input id="inPass" class="inp" type="password" autocomplete="current-password" placeholder="••••••••"></div>
+    <button class="btn primary big" onclick="doAuth()" id="authBtn">Giriş Yap</button>
+    <div class="status" id="status"></div>
+    <div class="lang-row"><select class="lang" onchange="setLang(this.value)"></select></div>
+  </div>
+</div>
+
+<!-- UYGULAMA -->
+<div id="app" class="app hidden">
+  <header class="topbar">
+    <div class="brand-sm">XRAYZ<span>MARKET</span></div>
+    <div class="top-actions">
+      <select class="lang" onchange="setLang(this.value)"></select>
+      <button class="chip" onclick="logout()" data-i="logout">Çıkış</button>
+      <button class="chip user" data-act="go" data-to="profile" data-arg="" id="userChip">👤</button>
+    </div>
+  </header>
+  <main id="view"></main>
+</div>
+
+<div id="modal" class="modal hidden" onclick="if(event.target===this)closeModal()">
+  <div class="modal-box" id="modalBox"></div>
+</div>
+<div id="toast" class="toast"></div>
+
+<script>
+/* ===== FIREBASE ===== */
+const FB_CONFIG={
+  apiKey:"AIzaSyDScnn3pmRe2p7yBJzxA9GL2Q8uN3pOOFw",
+  authDomain:"gen-lang-client-0042568599.firebaseapp.com",
+  databaseURL:"https://gen-lang-client-0042568599-default-rtdb.firebaseio.com",
+  projectId:"gen-lang-client-0042568599",
+  storageBucket:"gen-lang-client-0042568599.firebasestorage.app",
+  messagingSenderId:"562276943863",
+  appId:"1:562276943863:web:2da373b2d6384479ec10f2",
+  measurementId:"G-Z4RNS29N20"
+};
+
+/* ===== YARDIMCILAR ===== */
+const $=s=>document.querySelector(s),$$=s=>document.querySelectorAll(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
+const NAME_RE=/^[\p{L}\p{N}_.-]{3,20}$/u;
+async function hash(s){
+  if(!crypto||!crypto.subtle)return 'x'+s;
+  const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));
+  return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
+}
+
+/* ===== OTURUM (yalnızca bu tarayıcıda) ===== */
+let SESSION=null;
+try{SESSION=localStorage.getItem('xrayz_session')}catch(e){}
+function setSession(id){SESSION=id;try{id?localStorage.setItem('xrayz_session',id):localStorage.removeItem('xrayz_session')}catch(e){}}
+
+/* ===== ORTAK VERİ (db) ===== */
+const C={users:[],prods:[],cats:[],comments:[],orders:[],smsg:[],convs:[],presence:[],bg:{id:'',bg:''},ready:false};
+let DBX=null;
+const me=()=>SESSION?C.users.find(u=>u.id===SESSION)||null:null;
+const online=()=>C.presence.filter(p=>Date.now()-p.t<60000).length;
+const followersOf=id=>C.users.filter(u=>(u.following||[]).includes(id)).length;
+
+function wire(db){
+  DBX=db;
+  const sub=(name,key)=>db.collection(name).onSnapshot(s=>{
+    C[key]=s.docs.map(d=>({id:d.id,...d.data()}));
+    if(key==='users')C.ready=true;
+    if(key==='presence')updActive();else render();
+  },()=>toast(t('dbFail'),'err'));
+  ['users','prods','orders','convs'].forEach(k=>sub(k,k));
+  sub('presence','presence');
+}
+function heartbeat(){
+  if(DBX&&SESSION)DBX.doc('presence/'+SESSION).set({t:Date.now()}).catch(()=>{});
+}
+
+/* ===== DİLLER ===== */
+const LANGS={tr:['🇹🇷 Türkçe','tr-TR'],en:['🇬🇧 English','en-US'],ru:['🇷🇺 Русский','ru-RU'],ar:['🇸🇦 العربية','ar-u-nu-latn'],ja:['🇯🇵 日本語','ja-JP']};
+let lang='tr';
+try{lang=localStorage.getItem('xrayz_lang')||'tr'}catch(e){}
+if(!LANGS[lang])lang='tr';
+const idx=()=>Object.keys(LANGS).indexOf(lang);
+const LOC=()=>LANGS[lang][1];
+const t=k=>{const r=D[k];return r?(r[idx()]||r[1]):k};
+const money=(n,c)=>new Intl.NumberFormat(LOC(),{style:'currency',currency:c,minimumFractionDigits:2,maximumFractionDigits:2}).format(n);
+const fdate=d=>new Date(d).toLocaleString(LOC(),{dateStyle:'medium',timeStyle:'short'});
+// sıra: tr, en, ru, ar, ja
+const D={
+market:['Market','Market','Маркет','السوق','マーケット'],
+profile:['Profil','Profile','Профиль','الملف','プロフィール'],
+balance:['Bakiyem','Balance','Баланс','الرصيد','残高'],
+admin:['Panel','Panel','Панель','لوحة','管理'],
+logout:['Çıkış','Logout','Выход','خروج','ログアウト'],
+login:['Giriş Yap','Login','Вход','تسجيل الدخول','ログイン'],
+register:['Kayıt Ol','Sign Up','Регистрация','إنشاء حساب','新規登録'],
+username:['Kullanıcı Adı','Username','Имя пользователя','اسم المستخدم','ユーザー名'],
+password:['Şifre','Password','Пароль','كلمة المرور','パスワード'],
+hi:['Merhaba','Hello','Привет','مرحباً','こんにちは'],
+searchUser:['Kullanıcı veya ürün ara...','Search users or products...','Поиск пользователей или товаров...','ابحث عن مستخدم أو منتج...','ユーザーや商品を検索...'],
+buy:['Satın Al','Buy Now','Купить','شراء','購入'],
+cancel:['Vazgeç','Cancel','Отмена','إلغاء','キャンセル'],
+confirmBuy:['Satın almayı onayla','Confirm purchase','Подтвердить покупку','تأكيد الشراء','購入を確定'],
+noMoney:['Yetersiz bakiye!','Insufficient balance!','Недостаточно средств!','رصيد غير كافٍ!','残高が不足しています'],
+bought:['Satın alındı ✓','Purchased ✓','Куплено ✓','تم الشراء ✓','購入しました ✓'],
+fillAll:['Tüm alanları doldur','Fill in all fields','Заполните все поля','املأ جميع الحقول','すべての項目を入力してください'],
+noUser:['Kullanıcı bulunamadı','User not found','Пользователь не найден','المستخدم غير موجود','ユーザーが見つかりません'],
+wrongPass:['Şifre hatalı','Wrong password','Неверный пароль','كلمة المرور خاطئة','パスワードが違います'],
+badName:['Ad harf, rakam, _ . - içerebilir (3-20)','Use letters, digits, _ . - (3-20)','Буквы, цифры, _ . - (3-20)','أحرف وأرقام و _ . - (3-20)','英数字と _ . - (3〜20文字)'],
+shortPass:['Şifre en az 4 karakter','Password: min 4 characters','Пароль: минимум 4 символа','كلمة المرور 4 أحرف على الأقل','パスワードは4文字以上'],
+userExists:['Bu kullanıcı adı alınmış','Username already taken','Имя уже занято','اسم المستخدم مستخدم بالفعل','このユーザー名は使われています'],
+welcome:['Hoş geldin!','Welcome!','Добро пожаловать!','أهلاً بك!','ようこそ！'],
+connecting:['Bağlanıyor...','Connecting...','Подключение...','جارٍ الاتصال...','接続中...'],
+dbFail:['Sunucuya bağlanılamadı','Could not connect to server','Не удалось подключиться к серверу','تعذّر الاتصال بالخادم','サーバーに接続できません'],
+active:['aktif','online','онлайн','نشط','オンライン'],
+comments:['Yorumlar','Comments','Комментарии','التعليقات','コメント'],
+writeComment:['Yorum yaz...','Write a comment...','Напишите комментарий...','اكتب تعليقاً...','コメントを書く...'],
+post:['Gönder','Post','Отправить','نشر','投稿'],
+posted:['Yorum eklendi ✓','Comment posted ✓','Комментарий добавлен ✓','تم نشر التعليق ✓','コメントを投稿しました ✓'],
+imgTooBig:['Görsel çok büyük (en fazla 500 KB)','Image too large (max 500 KB)','Изображение слишком большое (до 500 КБ)','الصورة كبيرة (500 KB كحد أقصى)','画像が大きすぎます（最大500KB）'],
+follow:['Abone Ol','Follow','Подписаться','متابعة','フォロー'],
+unfollow:['Abonelikten Çık','Unfollow','Отписаться','إلغاء المتابعة','フォロー解除'],
+followers:['Abone','Followers','Подписчики','المتابعون','フォロワー'],
+following:['Abone Olunan','Following','Подписки','المتابَعون','フォロー中'],
+history:['İşlem Geçmişi','Transaction History','История операций','سجل المعاملات','取引履歴'],
+status:['Durum','Status','Статус','الحالة','状態'],
+cats:['Kategoriler','Categories','Категории','الفئات','カテゴリー'],
+prods:['Ürünler','Products','Товары','المنتجات','商品'],
+users:['Kullanıcılar','Users','Пользователи','المستخدمون','ユーザー'],
+add:['Ekle','Add','Добавить','إضافة','追加'],
+del:['Sil','Delete','Удалить','حذف','削除'],
+name:['Ad','Name','Название','الاسم','名前'],
+price:['Fiyat','Price','Цена','السعر','価格'],
+imgUrl:['Görsel URL','Image URL','URL изображения','رابط الصورة','画像URL'],
+pName:['Ürün adı','Product name','Название товара','اسم المنتج','商品名'],
+pickFile:['Dosya Seç','Choose file','Выбрать файл','اختر ملفاً','ファイルを選択'],
+save:['Kaydet','Save','Сохранить','حفظ','保存'],
+totalUsers:['Kayıtlı Kullanıcı','Registered Users','Зарегистрировано','المستخدمون المسجلون','登録ユーザー'],
+totalProds:['Ürün','Products','Товаров','المنتجات','商品数'],
+totalCats:['Kategori','Categories','Категорий','الفئات','カテゴリー数'],
+totalOrders:['Sipariş','Orders','Заказов','الطلبات','注文数'],
+totalComments:['Yorum','Comments','Комментариев','التعليقات','コメント数'],
+sysTRY:['Sistemdeki TL','System TRY','TRY в системе','إجمالي الليرة','システム内TRY'],
+sysUSD:['Sistemdeki USD','System USD','USD в системе','إجمالي الدولار','システム内USD'],
+online:['Şu An Aktif','Online Now','Онлайн сейчас','نشط الآن','現在オンライン'],
+addBal:['Bakiye Ekle','Add Balance','Пополнить баланс','إضافة رصيد','残高を追加'],
+amount:['Tutar','Amount','Сумма','المبلغ','金額'],
+newPass:['Yeni Şifre','New Password','Новый пароль','كلمة مرور جديدة','新しいパスワード'],
+changePass:['Şifre Değiştir','Change Password','Сменить пароль','تغيير كلمة المرور','パスワード変更'],
+updated:['Güncellendi ✓','Updated ✓','Обновлено ✓','تم التحديث ✓','更新しました ✓'],
+noData:['Kayıt yok','No records','Нет записей','لا توجد سجلات','記録がありません'],
+myOrders:['Siparişlerim','My Orders','Мои заказы','طلباتي','注文履歴'],
+member:['Üyelik Tarihi','Member Since','С нами с','عضو منذ','登録日'],
+founder:['Kurucu','Founder','Основатель','المؤسس','創設者'],
+user:['Kullanıcı','User','Пользователь','مستخدم','ユーザー'],
+sure:['Emin misin?','Are you sure?','Вы уверены?','هل أنت متأكد؟','よろしいですか？'],
+created:['Eklendi ✓','Added ✓','Добавлено ✓','تمت الإضافة ✓','追加しました ✓'],
+orders:['Siparişler','Orders','Заказы','الطلبات','注文'],
+sendBal:['Bakiye Gönder','Send Balance','Отправить баланс','إرسال رصيد','残高を送る'],
+support:['Destek','Support','Поддержка','الدعم','サポート'],
+addStock:['Stok Ekle','Add Stock','Добавить запас','إضافة مخزون','在庫を追加'],
+stockCount:['Stok','Stock','Запас','المخزون','在庫'],
+keysHint:['Her satıra bir anahtar yazın','One key per line','Один ключ в строке','مفتاح واحد في كل سطر','1行に1つのキー'],
+outOfStock:['Stok yok','Out of stock','Нет в наличии','نفد المخزون','在庫切れ'],
+keyTitle:['Ürün anahtarınız','Your product key','Ваш ключ товара','مفتاح منتجك','購入キー'],
+copy:['Kopyala','Copy','Копировать','نسخ','コピー'],
+copied:['Kopyalandı ✓','Copied ✓','Скопировано ✓','تم النسخ ✓','コピーしました ✓'],
+close:['Kapat','Close','Закрыть','إغلاق','閉じる'],
+attach:['Dosya ekle','Attach file','Прикрепить','إرفاق ملف','添付'],
+attached:['Dosya eklendi ✓','File attached ✓','Файл прикреплен ✓','تم إرفاق الملف ✓','添付しました ✓'],
+writeSupport:['Destek ekibine yaz...','Write to support...','Напишите в поддержку...','اكتب للدعم...','サポートに書く...'],
+payTitle:['Bakiye yüklemek için bir yöntem seçin','Choose a way to add balance','Выберите способ пополнения','اختر طريقة لإضافة الرصيد','残高を追加する方法を選択'],
+payTg:['Telegram','Telegram','Telegram','تيليجرام','テレグラム'],
+payWa:['WhatsApp','WhatsApp','WhatsApp','واتساب','WhatsApp'],
+noConv:['Henüz mesaj yok','No messages yet','Сообщений пока нет','لا توجد رسائل بعد','メッセージはまだありません'],
+picTitle:['Profil resmi ve arka plan','Profile picture & background','Фото профиля и фон','صورة الملف والخلفية','プロフィール画像と背景'],
+pickPic:['Profil resmi seç','Choose profile picture','Выбрать фото','اختر صورة الملف','プロフィール画像を選択'],
+pickBg:['Arka plan seç','Choose background','Выбрать фон','اختر الخلفية','背景を選択'],
+clearPic:['Resmi kaldır','Remove picture','Удалить фото','إزالة الصورة','画像を削除'],
+clearBg:['Arka planı kaldır','Remove background','Удалить фон','إزالة الخلفية','背景を削除']
+};
+
+/* ===== DURUM ===== */
+let route='market',param='',marketQ='',adminTab='status',authMode='login',cImg='',tmpImg='',showName=false;
+
+/* ===== DİL VE GİRİŞ ===== */
+function applyStatic(){
+  document.documentElement.lang=lang;
+  document.documentElement.dir=lang==='ar'?'rtl':'ltr';
+  $$('[data-i]').forEach(el=>el.textContent=t(el.dataset.i));
+  $$('.lang').forEach(s=>s.value=lang);
+  $$('.seg-btn').forEach(b=>b.classList.toggle('active',b.dataset.mode===authMode));
+  $('#authBtn').textContent=t(authMode==='login'?'login':'register');
+}
+function setLang(l){lang=l;try{localStorage.setItem('xrayz_lang',l)}catch(e){}applyStatic();render()}
+function setAuthMode(m){authMode=m;applyStatic()}
+function fail(k){
+  toast(t(k),'err');
+  const c=$('#authCard');if(c){c.classList.remove('shake');void c.offsetWidth;c.classList.add('shake')}
+}
+async function doAuth(){
+  if(!DBX)return fail('dbFail');
+  if(!C.ready)return fail('connecting');
+  const name=$('#inUser').value.trim(),p=$('#inPass').value,id=name.toLowerCase();
+  if(!name||!p)return fail('fillAll');
+  const h=await hash(p);
+  if(authMode==='login'){
+    const f=C.users.find(x=>x.id===id);
+    if(!f)return fail('noUser');
+    if(f.pass!==h)return fail('wrongPass');
+  }else{
+    if(!NAME_RE.test(name))return fail('badName');
+    if(p.length<4)return fail('shortPass');
+    if(C.users.some(x=>x.id===id))return fail('userExists');
+    const nu={name,pass:h,role:'user',try:0,usd:0,avatar:'🙂',created:Date.now(),following:[]};
+    await DBX.doc('users/'+id).set(nu);
+    C.users.push({id,...nu});
+    toast(t('welcome'),'ok');confetti();
+  }
+  setSession(id);
+  $('#inUser').value='';$('#inPass').value='';
+  route='market';render();
+}
+function logout(){
+  setSession(null);route='market';
+  $('#app').classList.add('hidden');$('#auth').classList.remove('hidden');
+  $('#inPass').value='';applyStatic();
+}
+
+/* ===== RENDER ===== */
+function go(r,arg=''){route=r;param=arg;showName=false;render();scrollTo({top:0,behavior:'smooth'})}
+function render(){
+  if(!C.ready)return;
+  const u=me();
+  if(!u){
+    if(SESSION)setSession(null);
+    $('#app').classList.add('hidden');$('#auth').classList.remove('hidden');
+    $('#status').textContent='';applyStatic();return;
+  }
+  $('#status').textContent='';
+  $('#auth').classList.add('hidden');$('#app').classList.remove('hidden');
+  ensureComments(curTarget(u));
+  ensureSupport(route==='support'?supCid(u):'');
+  let pid='';
+  if(route==='profile'){const pu=(param&&C.users.find(x=>x.id===param))||u;pid=pu.id}
+  ensureBg(pid);
+  $('#userChip').innerHTML=av(u,'sm')+' '+esc(u.name);
+  const body=route==='profile'?viewProfile(u):route==='product'?viewProduct(u):route==='balance'?viewBalance(u):route==='orders'?viewOrders(u):route==='support'?viewSupport(u):(route==='admin'&&u.role==='founder')?viewAdmin():viewMarket(u);
+  $('#view').innerHTML=activeBar()+navRow(u)+body;
+  stagger();counts();
+  if(route==='market')paintGrid();
+}
+function stagger(){
+  $('#view').querySelectorAll('.card,.hero,.balcard,.searchbar,.stat').forEach((el,i)=>{el.classList.add('rise');el.style.setProperty('--i',Math.min(i,10))});
+}
+function counts(){
+  $('#view').querySelectorAll('[data-v]').forEach(el=>{
+    const to=+el.dataset.v,c=el.dataset.c,s=performance.now();
+    const f=n=>{const p=Math.min((n-s)/800,1),e=1-Math.pow(1-p,3);el.textContent=money(to*e,c);if(p<1)requestAnimationFrame(f)};
+    requestAnimationFrame(f);
+  });
+}
+function activeBar(){return `<div class="active"><span class="dot"></span><b id="actN">${online()}</b> ${t('active')}</div>`}
+function updActive(){const el=$('#actN');if(el)el.textContent=online()}
+function navRow(u){
+  const items=[['market','🛒'],['profile','👤'],['balance','💳'],['orders','🧾'],['support','🎧']];
+  if(u.role==='founder')items.push(['admin','⚙️']);
+  return `<div class="navrow">${items.map(([k,i])=>`<button class="navpill ${route===k?'on':''}" onclick="go('${k}')">${i} ${t(k)}</button>`).join('')}</div>`;
+}
+function list(a){
+  return a.length?a.map(i=>`<div class="list-item"><div class="grow"><b>${esc(i.t)}</b><small>${i.s}</small></div>${i.h||''}</div>`).join(''):`<div class="empty">${t('noData')}</div>`;
+}
+
+/* ===== PAZAR ===== */
+function viewMarket(u){
+  return `
+  <div class="hero tilt">
+    <div class="hero-glow"></div>
+    <h2>${t('hi')}, ${esc(u.name)} 👋</h2>
+    <div class="hero-bal">
+      <div><span>TRY</span><b data-v="${u.try}" data-c="TRY">${money(u.try,'TRY')}</b></div>
+      <div><span>USD</span><b data-v="${u.usd}" data-c="USD">${money(u.usd,'USD')}</b></div>
+    </div>
+  </div>
+  ${payBtn}
+  <div class="searchbar"><input id="q" class="inp" placeholder="${t('searchUser')}" value="${esc(marketQ)}" oninput="marketQ=this.value;paintGrid()"></div>
+  <div id="uhits"></div>
+  <div class="grid" id="grid"></div>`;
+}
+function paintGrid(){
+  const g=$('#grid');if(!g)return;
+  const q=marketQ.trim().toLowerCase();
+  const hits=q?C.users.filter(x=>x.name.toLowerCase().includes(q)).slice(0,6):[];
+  $('#uhits').innerHTML=hits.length?`<div class="card"><h3>👤 ${t('users')}</h3>${hits.map(x=>`
+    <div class="list-item tapme" data-act="go" data-to="profile" data-arg="${esc(x.id)}">
+      <div class="grow"><b>${av(x,'sm')} ${esc(x.name)}</b><small>${t('followers')}: ${followersOf(x.id)}</small></div>
+    </div>`).join('')}</div>`:'';
+  const list2=C.prods.filter(p=>p.name.toLowerCase().includes(q));
+  g.innerHTML=list2.length?list2.map(p=>{const n=(p.stock||[]).length;return `
+    <div class="pcard tilt" data-act="go" data-to="product" data-arg="${esc(p.id)}">
+      ${p.img?`<img class="pimg" src="${esc(p.img)}" alt="">`:`<div class="pimg ph">📦</div>`}
+      <div class="pbody">
+        <p class="pname">${esc(p.name)}</p>
+        <div class="pprice">${money(p.price,p.cur)}</div>
+        <small style="color:var(--mut)">${t('stockCount')}: ${n}</small>
+        <button class="btn primary mini" style="margin-top:8px" data-act="buy" data-id="${esc(p.id)}" ${n?'':'disabled'}>${n?t('buy'):t('outOfStock')}</button>
+      </div>
+    </div>`}).join(''):`<div class="empty" style="grid-column:1/-1">${t('noData')} 🛒</div>`;
+}
+function viewProduct(u){
+  const p=C.prods.find(x=>x.id===param);
+  if(!p)return `<div class="empty">${t('noData')}</div>`;
+  const n=(p.stock||[]).length;
+  return commentsBox(p.id)+`
+  <div class="card">
+    ${p.img?`<img class="pimg" src="${esc(p.img)}" alt="" style="border-radius:14px;margin-bottom:12px">`:`<div class="pimg ph" style="border-radius:14px;margin-bottom:12px">📦</div>`}
+    <h2 style="margin:0 0 6px;font-size:18px">${esc(p.name)}</h2>
+    <div class="pprice" style="font-size:18px">${money(p.price,p.cur)}</div>
+    <p style="color:var(--mut);margin:0 0 12px">${t('stockCount')}: ${n}</p>
+    <button class="btn primary big" data-act="buy" data-id="${esc(p.id)}" ${n?'':'disabled'}>${n?t('buy'):t('outOfStock')}</button>
+  </div>`;
+}
+function buy(id){
+  const p=C.prods.find(x=>x.id===id);if(!p)return;
+  if(!(p.stock||[]).length)return toast(t('outOfStock'),'err');
+  $('#modalBox').innerHTML=`<h3>${t('confirmBuy')}</h3>
+    <div class="buybox">
+      ${p.img?`<img src="${esc(p.img)}" alt="">`:`<div class="pimg ph" style="width:62px;height:62px;border-radius:14px;font-size:24px">📦</div>`}
+      <div><b>${esc(p.name)}</b><div class="pprice" style="margin:4px 0 0">${money(p.price,p.cur)}</div></div>
+    </div>
+    <div class="row">
+      <button class="btn ghost" onclick="closeModal()">${t('cancel')}</button>
+      <button class="btn primary" data-act="confirmBuy" data-id="${esc(p.id)}">${t('buy')}</button>
+    </div>`;
+  $('#modal').classList.remove('hidden');
+}
+async function confirmBuy(id){
+  const p=C.prods.find(x=>x.id===id),u=me();if(!p||!u)return;
+  closeModal();
+  const stock=p.stock||[];
+  if(!stock.length)return toast(t('outOfStock'),'err');
+  const k=p.cur==='USD'?'usd':'try';
+  if(u[k]<p.price)return toast(t('noMoney'),'err');
+  const key=stock[0];
+  await DBX.doc('prods/'+p.id).update({stock:stock.slice(1)});
+  await DBX.doc('users/'+u.id).update({[k]:+(u[k]-p.price).toFixed(2)});
+  await DBX.doc('orders/'+uid()).set({uid:u.id,name:p.name,price:p.price,cur:p.cur,date:Date.now(),key});
+  confetti();showKey(p.name,key);
+}
+function showKey(name,key){
+  $('#modalBox').innerHTML=`<h3>${t('keyTitle')}</h3>
+    <p style="margin:0 0 10px;color:var(--mut);font-size:13px">${esc(name)}</p>
+    <code class="keybox">${esc(key)}</code>
+    <div class="row" style="margin-top:12px">
+      <button class="btn primary" data-act="copy" data-text="${esc(key)}">${t('copy')}</button>
+      <button class="btn ghost" onclick="closeModal()">${t('close')}</button>
+    </div>`;
+  $('#modal').classList.remove('hidden');
+}
+function closeModal(){$('#modal').classList.add('hidden')}
+
+/* ===== SİPARİŞ VE BAKİYE ===== */
+function viewOrders(u){
+  const o=C.orders.filter(x=>x.uid===u.id).slice().reverse();
+  return `<div class="card"><h3>📦 ${t('myOrders')}</h3>${o.length?o.map(x=>`
+    <div class="list-item" style="flex-wrap:wrap">
+      <div class="grow"><b>${esc(x.name)}</b><small>${fdate(x.date)}</small></div>
+      <b style="color:var(--cyan);font-size:13px">${money(x.price,x.cur)}</b>
+      ${x.key?`<div class="row" style="width:100%;margin-top:8px"><code class="keybox sm">${esc(x.key)}</code><button class="btn primary mini" style="flex:0 0 auto" data-act="copy" data-text="${esc(x.key)}">${t('copy')}</button></div>`:''}
+    </div>`).join(''):`<div class="empty">${t('noData')}</div>`}</div>`;
+}
+function viewBalance(u){
+  return `
+  <div class="row-end"><button class="burger" data-act="toggleName" aria-label="menu"><span></span><span></span><span></span></button></div>
+  ${showName?`<div class="namebox">👤 ${esc(u.name)} · ${u.role==='founder'?'👑 '+t('founder'):t('user')}</div>`:''}
+  <div class="balcard try tilt"><span>TRY</span><b data-v="${u.try}" data-c="TRY">${money(u.try,'TRY')}</b></div>
+  <div class="balcard usd tilt"><span>USD</span><b data-v="${u.usd}" data-c="USD">${money(u.usd,'USD')}</b></div>
+  ${payBtn}`;
+}
+
+/* ===== PROFİL ===== */
+function viewProfile(u){
+  const pu=(param&&C.users.find(x=>x.id===param))||u;
+  const own=pu.id===u.id, isF=(u.following||[]).includes(pu.id);
+  const bgv=C.bg.id===pu.id?C.bg.bg:'';
+  const bgStyle=bgv?`background-image:linear-gradient(rgba(6,7,13,.15),rgba(6,7,13,.5)),url("${esc(bgv)}");background-size:cover;background-position:center`:'';
+  return `
+  <div class="card tilt pcover" style="${bgStyle}">
+    <div class="avatar">${av(pu,'big')}</div>
+    <h2 style="margin:0 0 4px;font-size:18px">${esc(pu.name)}</h2>
+    <span class="chip on" style="font-size:11px">${pu.role==='founder'?'👑 '+t('founder'):'🙂 '+t('user')}</span>
+    <div class="stat" style="margin-top:14px">
+      <div class="box"><span>${t('followers')}</span><b>${followersOf(pu.id)}</b></div>
+      <div class="box"><span>${t('following')}</span><b>${(pu.following||[]).length}</b></div>
+    </div>
+    ${own?'':`<button class="btn ${isF?'ghost':'primary'} big" data-act="follow" data-name="${esc(pu.id)}">${isF?t('unfollow'):t('follow')}</button>`}
+  </div>
+  ${own?`
+  <div class="card"><h3>🖼️ ${t('picTitle')}</h3>
+    <div class="row" style="margin-bottom:10px">
+      <label class="file" style="margin:0">📷 ${t('pickPic')}<input type="file" accept="image/*" hidden onchange="setPic(this)"></label>
+      <label class="file" style="margin:0">🖼️ ${t('pickBg')}<input type="file" accept="image/*" hidden onchange="setBg(this)"></label>
+    </div>
+    <div class="row"><button class="btn ghost mini" data-act="clearPic">${t('clearPic')}</button><button class="btn ghost mini" data-act="clearBg">${t('clearBg')}</button></div></div>
+  <div class="card"><h3>🔐 ${t('changePass')}</h3>
+    <div class="field"><input id="np" class="inp" type="password" placeholder="${t('newPass')}"></div>
+    <button class="btn primary big" onclick="changePass()">${t('save')}</button></div>
+  <button class="btn danger big" onclick="logout()">🚪 ${t('logout')}</button>`:''}
+  ${commentsBox('u:'+pu.id)}`;
+}
+async function changePass(){
+  const p=$('#np').value;
+  if(p.length<4)return toast(t('shortPass'),'err');
+  await DBX.doc('users/'+SESSION).update({pass:await hash(p)});
+  $('#np').value='';toast(t('updated'),'ok');
+}
+async function follow(name){
+  const u=me();if(!u||name===u.id)return;
+  const s=new Set(u.following||[]);
+  s.has(name)?s.delete(name):s.add(name);
+  const arr=[...s];
+  u.following=arr;
+  await DBX.doc('users/'+u.id).update({following:arr});
+  render();
+}
+
+/* ===== YORUMLAR, MEDYA, DESTEK, YÖNETİM ===== */
+let pend=null;
+const media=(src,mt)=>{
+  const e=esc(src);
+  if(mt&&mt.startsWith('video'))return `<video class="cimg" controls playsinline src="${e}"></video>`;
+  return `<img class="cimg" src="${e}" alt="">`;
+};
+function composer(target,ph,cid){
+  return `<div class="composer">
+    <input id="cTxt" class="inp" maxlength="300" placeholder="${esc(ph)}">
+    <div class="row" style="margin-top:10px;gap:8px">
+      <label class="ib" title="${t('attach')}">📎<input type="file" accept="image/*,video/*" hidden onchange="pickMedia(this)"></label>
+      <button class="btn primary" ${cid?`data-act="sendSup" data-cid="${esc(cid)}"`:`data-act="postC" data-target="${esc(target)}"`}>${t('post')}</button>
+    </div>
+    <div class="pendtxt" id="pendTxt">${pend?t('attached'):''}</div>
+  </div>`;
+}
+function pickMedia(inp){
+  const f=inp.files[0];if(!f)return;
+  if(f.size>500000)return toast(t('imgTooBig'),'err');
+  const r=new FileReader();
+  r.onload=()=>{pend={media:r.result,mt:f.type||''};toast(t('attached'),'ok');const e=$('#pendTxt');if(e)e.textContent=t('attached')};
+  r.readAsDataURL(f);
+  inp.value='';
+}
+function copyText(v){
+  const fallback=()=>{
+    const ta=document.createElement('textarea');ta.value=v;document.body.appendChild(ta);ta.select();
+    try{document.execCommand('copy');toast(t('copied'),'ok')}catch(e){toast(t('dbFail'),'err')}
+    ta.remove();
+  };
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(v).then(()=>toast(t('copied'),'ok')).catch(fallback);
+  else fallback();
+}
+
+/* yorumlar */
+function commentsBox(target){
+  const list2=C.comments.filter(c=>c.target===target).slice().sort((a,b)=>b.date-a.date);
+  return `<div class="card"><h3>💬 ${t('comments')} (${list2.length})</h3>
+    ${composer(target,t('writeComment'))}
+    <div style="margin-top:14px">${list2.length?list2.map(cItem).join(''):`<div class="empty">${t('noData')}</div>`}</div></div>`;
+}
+function cItem(c){
+  const me_=me(),liked=!!me_&&(c.likes||[]).includes(me_.id),au=C.users.find(u=>u.id===c.uid);
+  const m=c.media||c.img;
+  return `<div class="cmt">
+    <div class="cmt-h"><b class="tapme" data-act="go" data-to="profile" data-arg="${esc(c.uid)}">${av(au,'sm')} ${esc(au?au.name:c.uid)}</b><small>${fdate(c.date)}</small></div>
+    ${c.text?`<p>${esc(c.text)}</p>`:''}
+    ${m?media(m,c.mt||'image/'):''}
+    <div class="cmt-a">
+      <button class="like ${liked?'on':''}" data-act="like" data-id="${esc(c.id)}">${liked?'❤️':'🤍'} ${(c.likes||[]).length}</button>
+      ${me_&&me_.id===c.uid?`<button class="btn danger mini" data-act="delDoc" data-col="comments" data-id="${esc(c.id)}">${t('del')}</button>`:''}
+    </div></div>`;
+}
+async function postComment(target){
+  const u=me();if(!u)return;
+  const el=$('#cTxt'),txt=(el?el.value:'').trim();
+  if(!txt&&!pend)return fail('fillAll');
+  await DBX.doc('comments/'+uid()).set({target,uid:u.id,text:txt,media:pend?pend.media:'',mt:pend?pend.mt:'',likes:[],date:Date.now()});
+  pend=null;toast(t('posted'),'ok');
+}
+async function likeC(id){
+  const u=me(),c=C.comments.find(x=>x.id===id);if(!u||!c)return;
+  const L=(c.likes||[]).includes(u.id)?c.likes.filter(x=>x!==u.id):[...(c.likes||[]),u.id];
+  await DBX.doc('comments/'+id).update({likes:L});
+}
+
+/* canlı destek */
+function viewSupport(u){
+  const founder=u.role==='founder';
+  let cid=u.id,side='';
+  if(founder){
+    const ids=C.convs.slice().sort((a,b)=>b.date-a.date).map(c=>c.cid);
+    cid=supCid(u);
+    side=`<div class="chips" style="display:flex;gap:8px;overflow-x:auto;margin-bottom:12px">${ids.length?ids.map(id=>{const x=C.users.find(z=>z.id===id);return `<button class="chip ${id===cid?'on':''}" data-act="go" data-to="support" data-arg="${esc(id)}">${esc(x?x.name:id)}</button>`}).join(''):`<span class="empty">${t('noConv')}</span>`}</div>`;
+  }
+  const msgs=cid?C.smsg.filter(m=>m.cid===cid).slice().sort((a,b)=>a.date-b.date):[];
+  const thread=msgs.length?msgs.map(m=>`<div class="bub ${m.from==='admin'?'adm':'usr'}">${m.text?`<p>${esc(m.text)}</p>`:''}${m.media?media(m.media,m.mt):''}<small>${fdate(m.date)}</small></div>`).join(''):`<div class="empty">${t('noConv')}</div>`;
+  return `<div class="card"><h3>🎧 ${t('support')}</h3>${side}<div class="thread">${thread}</div></div>
+    ${cid?`<div class="card">${composer('',t('writeSupport'),cid)}</div>`:''}`;
+}
+async function sendSupport(cid){
+  const u=me();if(!u||!cid)return;
+  const el=$('#cTxt'),txt=(el?el.value:'').trim();
+  if(!txt&&!pend)return fail('fillAll');
+  await DBX.doc('smsg/'+uid()).set({cid,from:u.role==='founder'?'admin':'user',text:txt,media:pend?pend.media:'',mt:pend?pend.mt:'',date:Date.now()});
+  await DBX.doc('convs/'+cid).set({cid,date:Date.now()});
+  pend=null;const e=$('#cTxt');if(e)e.value='';
+}
+
+/* yönetim */
+function viewAdmin(){
+  const tabs=['status','prods','users'];
+  return `<div class="chips" style="display:flex;gap:8px;overflow-x:auto;margin-bottom:12px">${tabs.map(k=>`<button class="chip ${adminTab===k?'on':''}" onclick="adminTab='${k}';render()">${k==='users'?t('sendBal'):t(k)}</button>`).join('')}</div>${adminBody()}`;
+}
+function adminBody(){
+  const U=C.users,P=C.prods,O=C.orders;
+  if(adminTab==='status'){
+    const box=(k,v)=>`<div class="box"><span>${t(k)}</span><b>${v}</b></div>`;
+    return `<div class="card"><h3><span class="dot"></span> ${t('status')}</h3><div class="stat">
+      ${box('online',online())}${box('totalUsers',U.length)}${box('totalProds',P.length)}
+      ${box('totalOrders',O.length)}
+      ${box('sysTRY',money(U.reduce((a,u)=>a+(u.try||0),0),'TRY'))}${box('sysUSD',money(U.reduce((a,u)=>a+(u.usd||0),0),'USD'))}
+    </div></div>`;
+  }
+  if(adminTab==='prods')return `
+    <div class="card"><h3>➕ ${t('add')} ${t('prods')}</h3>
+      <input id="pName" class="inp" placeholder="${t('pName')}">
+      <div class="row" style="margin:10px 0">
+        <input id="pPrice" class="inp" type="number" min="0" placeholder="${t('price')}">
+        <select id="pCur" class="inp"><option>TRY</option><option>USD</option></select>
+      </div>
+      <input id="pImg" class="inp" placeholder="${t('imgUrl')}">
+      <label class="file"><input type="file" accept="image/*" onchange="pickImg(this)" hidden>📁 ${t('pickFile')}</label>
+      <button class="btn primary big" onclick="addProd()">${t('add')}</button></div>
+    <div class="card"><h3>🔑 ${t('addStock')}</h3>
+      <select id="sProd" class="inp">${P.map(p=>`<option value="${esc(p.id)}">${esc(p.name)} (${(p.stock||[]).length})</option>`).join('')}</select>
+      <textarea id="sKeys" class="inp" rows="4" placeholder="${t('keysHint')}" style="margin:10px 0;resize:vertical"></textarea>
+      <button class="btn primary big" onclick="addStock()">${t('addStock')}</button></div>
+    <div class="card"><h3>📦 ${t('prods')}</h3>
+      ${list(P.map(p=>({t:p.name,s:money(p.price,p.cur)+' · '+t('stockCount')+': '+(p.stock||[]).length,h:`<button class="btn danger mini" data-act="delDoc" data-col="prods" data-id="${esc(p.id)}">${t('del')}</button>`})))}</div>`;
+  if(adminTab==='users')return `
+    <div class="card"><h3>💰 ${t('addBal')}</h3>
+      <select id="bUser" class="inp">${U.map(u=>`<option value="${esc(u.id)}">${esc(u.avatar)} ${esc(u.name)}</option>`).join('')}</select>
+      <div class="row" style="margin:10px 0">
+        <input id="bAmt" class="inp" type="number" placeholder="${t('amount')}">
+        <select id="bCur" class="inp"><option>TRY</option><option>USD</option></select>
+      </div>
+      <button class="btn primary big" onclick="addBal()">${t('addBal')}</button></div>
+    <div class="card"><h3>👥 ${t('users')}</h3>
+      ${U.length?U.map(u=>`<div class="list-item" style="flex-wrap:wrap">
+        <div class="grow"><b>${esc(u.avatar)} ${esc(u.name)}${u.role==='founder'?' 👑':''}</b><small>${money(u.try||0,'TRY')} · ${money(u.usd||0,'USD')}</small></div>
+        <div class="row" style="width:100%;margin-top:8px">
+          <input class="inp pwin" type="text" placeholder="${t('newPass')}" style="padding:9px 12px">
+          <button class="btn primary mini" style="flex:0 0 auto" data-act="setPass" data-id="${esc(u.id)}">${t('save')}</button>
+          ${u.role==='founder'?'':`<button class="btn danger mini" style="flex:0 0 auto" data-act="delDoc" data-col="users" data-id="${esc(u.id)}">${t('del')}</button>`}
+        </div></div>`).join(''):`<div class="empty">${t('noData')}</div>`}</div>`;
+  return '';
+}
+function pickImg(inp){
+  const f=inp.files[0];if(!f||!f.type.startsWith('image/'))return;
+  if(f.size>500000)return toast(t('imgTooBig'),'err');
+  const r=new FileReader();r.onload=()=>{tmpImg=r.result;toast(t('updated'),'ok')};r.readAsDataURL(f);
+}
+async function addProd(){
+  const n=$('#pName').value.trim(),p=+$('#pPrice').value,img=tmpImg||$('#pImg').value.trim();
+  if(!n||!(p>0))return fail('fillAll');
+  await DBX.doc('prods/'+uid()).set({name:n,price:p,cur:$('#pCur').value,img,stock:[]});
+  tmpImg='';toast(t('created'),'ok');
+}
+async function addStock(){
+  const id=$('#sProd').value,p=C.prods.find(x=>x.id===id);
+  const keys=$('#sKeys').value.split('\n').map(x=>x.trim()).filter(Boolean);
+  if(!p||!keys.length)return fail('fillAll');
+  await DBX.doc('prods/'+id).update({stock:[...(p.stock||[]),...keys]});
+  toast(t('created'),'ok');
+}
+async function addBal(){
+  const id=$('#bUser').value,a=+$('#bAmt').value,c=$('#bCur').value,u=C.users.find(x=>x.id===id);
+  if(!u||!(a>0))return fail('fillAll');
+  const k=c==='USD'?'usd':'try';
+  await DBX.doc('users/'+id).update({[k]:+((u[k]||0)+a).toFixed(2)});
+  toast(t('updated'),'ok');
+}
+
+/* ===== PROFİL RESMİ, ARKA PLAN, İSTEğE BAĞLI VERİ ===== */
+const av=(u,cls='')=>u&&u.pic?`<img class="avimg ${cls}" src="${esc(u.pic)}" alt="">`:esc(u?u.avatar:'🙂');
+function shrink(file,max,q){
+  return new Promise((res,rej)=>{
+    const img=new Image(),url=URL.createObjectURL(file);
+    img.onload=()=>{
+      const k=Math.min(1,max/Math.max(img.width,img.height));
+      const c=document.createElement('canvas');
+      c.width=Math.max(1,Math.round(img.width*k));c.height=Math.max(1,Math.round(img.height*k));
+      c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+      URL.revokeObjectURL(url);res(c.toDataURL('image/jpeg',q));
+    };
+    img.onerror=()=>{URL.revokeObjectURL(url);rej(new Error('img'))};
+    img.src=url;
+  });
+}
+async function setPic(inp){
+  const f=inp.files[0];inp.value='';
+  if(!f||!f.type.startsWith('image/')||!SESSION)return;
+  try{const pic=await shrink(f,160,.8);await DBX.doc('users/'+SESSION).update({pic});toast(t('updated'),'ok')}
+  catch(e){toast(t('dbFail'),'err')}
+}
+async function setBg(inp){
+  const f=inp.files[0];inp.value='';
+  if(!f||!f.type.startsWith('image/')||!SESSION)return;
+  try{
+    const bg=await shrink(f,900,.7);
+    if(bg.length>400000)return toast(t('imgTooBig'),'err');
+    await DBX.doc('pics/'+SESSION).set({bg});toast(t('updated'),'ok');
+  }catch(e){toast(t('dbFail'),'err')}
+}
+let subT='',offT=null,subS='',offS=null,subP='',offP=null;
+function ensureComments(tg){
+  if(tg===subT)return;
+  subT=tg;if(offT){offT();offT=null}C.comments=[];
+  if(!tg||!DBX)return;
+  offT=DBX.collection('comments').where('target','==',tg).onSnapshot(s=>{
+    if(subT!==tg)return;C.comments=s.docs.map(d=>({id:d.id,...d.data()}));render();
+  },()=>{});
+}
+function ensureSupport(cid){
+  if(cid===subS)return;
+  subS=cid;if(offS){offS();offS=null}C.smsg=[];
+  if(!cid||!DBX)return;
+  offS=DBX.collection('smsg').where('cid','==',cid).onSnapshot(s=>{
+    if(subS!==cid)return;C.smsg=s.docs.map(d=>({id:d.id,...d.data()}));render();
+  },()=>{});
+}
+function ensureBg(id){
+  if(id===subP)return;
+  subP=id;if(offP){offP();offP=null}C.bg={id:'',bg:''};
+  if(!id||!DBX)return;
+  offP=DBX.doc('pics/'+id).onSnapshot(snap=>{
+    if(subP!==id)return;C.bg={id,bg:snap.exists?((snap.data()||{}).bg||''):''};render();
+  },()=>{});
+}
+function supCid(u){
+  if(u.role!=='founder')return u.id;
+  const ids=C.convs.slice().sort((a,b)=>b.date-a.date).map(c=>c.cid);
+  return param&&ids.includes(param)?param:(ids[0]||'');
+}
+function curTarget(u){
+  if(route==='product')return param;
+  if(route==='profile'){const pu=(param&&C.users.find(x=>x.id===param))||u;return 'u:'+pu.id}
+  return '';
+}
+
+/* ===== BAKİYE EKLE (Telegram / WhatsApp) ===== */
+const TG_URL='https://t.me/Xrayzorj',WA_URL='https://wa.me/4531460653';
+const TG_ICON='<svg viewBox="0 0 24 24" width="28" height="28" fill="#fff"><path d="M9.04 15.37l-.37 5.2c.53 0 .76-.23 1.04-.5l2.5-2.4 5.18 3.8c.95.52 1.63.25 1.87-.87l3.39-15.9c.31-1.4-.5-1.95-1.42-1.6L2.3 10.1c-1.37.53-1.35 1.3-.23 1.64l5.1 1.6 11.84-7.46c.56-.36 1.06-.16.64.2z"/></svg>';
+const WA_ICON='<svg viewBox="0 0 24 24" width="28" height="28" fill="#fff"><path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.6 21 3 13.4 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg>';
+function openPay(){
+  $('#modalBox').innerHTML=`<h3>${t('payTitle')}</h3>
+    <a class="paybtn tg" href="${TG_URL}" target="_blank" rel="noopener">${TG_ICON}<span>${t('payTg')}</span></a>
+    <a class="paybtn wa" href="${WA_URL}" target="_blank" rel="noopener">${WA_ICON}<span>${t('payWa')}</span></a>
+    <button class="btn ghost big" onclick="closeModal()">${t('close')}</button>`;
+  $('#modal').classList.remove('hidden');
+}
+const payBtn=`<button class="btn primary big" data-act="payOpen" style="margin:12px 0">💰 ${t('addBal')}</button>`;
+
+/* ===== EFEKTLER ===== */
+function toast(m,c='ok'){
+  const el=$('#toast');el.textContent=m;el.className='toast show '+c;
+  clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('show'),2200);
+}
+function confetti(){
+  const c=['#00e5ff','#a855f7','#ff2d95','#22e58a','#ffd166'];
+  for(let i=0;i<40;i++){
+    const d=document.createElement('i');d.className='cf';
+    d.style.cssText=`left:${Math.random()*100}vw;background:${c[i%5]};animation-delay:${Math.random()*.4}s`;
+    document.body.appendChild(d);setTimeout(()=>d.remove(),2400);
+  }
+}
+
+/* ===== OLAY YÖNETİMİ ===== */
+const ACT={
+  go:el=>go(el.dataset.to,el.dataset.arg||''),
+  buy:el=>buy(el.dataset.id),
+  confirmBuy:el=>confirmBuy(el.dataset.id),
+  like:el=>likeC(el.dataset.id),
+  postC:el=>postComment(el.dataset.target),
+  follow:el=>follow(el.dataset.name),
+  toggleName:()=>{showName=!showName;render()},
+  sendSup:el=>sendSupport(el.dataset.cid),
+  copy:el=>copyText(el.dataset.text),
+  payOpen:()=>openPay(),
+  clearPic:()=>{if(SESSION)DBX.doc('users/'+SESSION).update({pic:''})},
+  clearBg:()=>{if(SESSION)DBX.doc('pics/'+SESSION).set({bg:''})},
+  setPass:async el=>{
+    const inp=el.parentElement.querySelector('.pwin');const p=inp.value;
+    if(p.length<4)return toast(t('shortPass'),'err');
+    await DBX.doc('users/'+el.dataset.id).update({pass:await hash(p)});
+    inp.value='';toast(t('updated'),'ok');
+  },
+  delDoc:el=>{
+    if(!el.dataset.ok){el.dataset.ok=1;el.textContent=t('sure');return}
+    DBX.doc(el.dataset.col+'/'+el.dataset.id).delete();
+  }
+};
+document.addEventListener('click',e=>{
+  const el=e.target.closest('[data-act]');
+  if(el&&ACT[el.dataset.act])ACT[el.dataset.act](el);
+});
+document.addEventListener('pointermove',e=>{
+  const el=e.target.closest?.('.tilt');if(!el)return;
+  const r=el.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;
+  el.style.transform=`perspective(700px) rotateX(${-y*9}deg) rotateY(${x*11}deg)`;
+});
+document.addEventListener('pointerout',e=>{
+  const el=e.target.closest?.('.tilt');if(el&&!el.contains(e.relatedTarget))el.style.transform='';
+});
+(function(){
+  const cv=$('#bg'),cx=cv.getContext('2d');let P=[];
+  const cols=['#00e5ff','#a855f7','#ff2d95'];
+  function rs(){cv.width=innerWidth;cv.height=innerHeight;P=Array.from({length:55},()=>({x:Math.random()*cv.width,y:Math.random()*cv.height,r:Math.random()*2+.5,s:Math.random()*.4+.1,c:cols[Math.random()*3|0]}))}
+  function fr(){
+    cx.clearRect(0,0,cv.width,cv.height);
+    for(const p of P){
+      p.y-=p.s;if(p.y<-5){p.y=cv.height+5;p.x=Math.random()*cv.width}
+      cx.globalAlpha=.6;cx.fillStyle=p.c;cx.beginPath();cx.arc(p.x,p.y,p.r,0,6.283);cx.fill();
+    }
+    requestAnimationFrame(fr);
+  }
+  addEventListener('resize',rs);rs();
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)fr();
+})();
+
+/* ===== BAŞLATMA ===== */
+async function boot(){
+  $$('.lang').forEach(s=>s.innerHTML=Object.entries(LANGS).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join(''));
+  ['#inUser','#inPass'].forEach(s=>$(s).addEventListener('keydown',e=>{if(e.key==='Enter')doAuth()}));
+  applyStatic();
+  $('#status').textContent=t('connecting');
+  let db=null;
+  try{firebase.initializeApp(FB_CONFIG);db=firebase.firestore()}catch(e){db=null}
+  if(!db){$('#status').textContent=t('dbFail');return}
+  wire(db);
+  heartbeat();
+  setInterval(heartbeat,20000);
+  setInterval(updActive,15000);
+}
+boot();
+</script>
+</body>
+</html>
